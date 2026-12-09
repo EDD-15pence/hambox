@@ -71,6 +71,10 @@ Page({
     });
   },
 
+  onToggleTheme: function () {
+    this.setData({ isDark: theme.toggleTheme() });
+  },
+
   /* ---------------- 出发地 ---------------- */
 
   onFromInput: function (e) {
@@ -96,9 +100,13 @@ Page({
 
   filterCities: function (q) {
     q = String(q || '').trim();
-    var matched = q
+    var selected = this.data.cities;
+    var matched = (q
       ? CITIES.filter(function (c) { return c.name.indexOf(q) !== -1; })
-      : CITIES.slice();
+      : CITIES.slice()
+    ).map(function (c) {
+      return { name: c.name, locationId: c.locationId, selected: selected.indexOf(c.name) >= 0 };
+    });
     this.setData({ matchedCities: matched });
   },
 
@@ -107,22 +115,36 @@ Page({
     if (!name) return;
     var cities = this.data.cities.slice();
     var idx = cities.indexOf(name);
-    if (idx >= 0) {
-      cities.splice(idx, 1);
-    } else {
+    var adding = idx < 0;
+    if (adding) {
       if (cities.length >= MAX_CITIES) {
         wx.showToast({ title: '最多选 ' + MAX_CITIES + ' 个城市', icon: 'none' });
         return;
       }
       cities.push(name);
+    } else {
+      cities.splice(idx, 1);
     }
-    this.setData({ cities: cities });
+    wx.vibrateShort({ type: 'light' });
+    // 已选标签 + 列表选中态一起刷新，列表里每个城市的 selected 标记同步重算
+    var self = this;
+    this.setData({
+      cities: cities,
+      matchedCities: this.data.matchedCities.map(function (c) {
+        return { name: c.name, locationId: c.locationId, selected: cities.indexOf(c.name) >= 0 };
+      }),
+    });
   },
 
   onRemoveCity: function (e) {
     var name = e.currentTarget.dataset.name;
     var cities = this.data.cities.filter(function (c) { return c !== name; });
-    this.setData({ cities: cities });
+    this.setData({
+      cities: cities,
+      matchedCities: this.data.matchedCities.map(function (c) {
+        return { name: c.name, locationId: c.locationId, selected: cities.indexOf(c.name) >= 0 };
+      }),
+    });
   },
 
   /* ---------------- 日期（单日） ---------------- */
