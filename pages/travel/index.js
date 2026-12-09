@@ -1,35 +1,17 @@
 /**
- * 旅游助手（TR-05 前端骨架）
+ * 旅游助手（§23 / TR-05 + TR-06）
  *
  * 场景：周末临时想出去玩，把「去哪个城市」的纠结压成「一次选 → 一张对比表」。
  * 第一期只对比两维：天气（未来 7 天）+ 自驾成本（距离/耗时/过路费/油费/合计）。
  *
- * 本页当前是**骨架 + 假数据**：选出发地 / 多选候选城市 / 选日期 → 出对比表，
- * 交互全部调通；天气和自驾的真实数据由 TR-02 / TR-03 后端接口补上（TR-06）。
- * 假数据只为让你在真机上看清布局与深浅色，接口就绪后替换 `buildMockRows`。
+ * 数据来自后端三个接口（TR-02~TR-04）：城市表 / 天气 / 自驾，第三方 key 全在后端。
+ * 后端约定「外部失败 → degraded:true + 空数据」，所以页面按 degraded 逐格降级，
+ * 某维无数据只显示「暂无数据」，不会整表报错。
  */
 var auth = require('../../utils/auth');
 var nav = require('../../utils/nav');
 var theme = require('../../utils/theme');
-
-/** 内置常用城市表（TR-04 的本地打底数据，先放在前端供骨架用；后端就绪后以后端为准） */
-var CITIES = [
-  { name: '杭州', locationId: '101210101' },
-  { name: '上海', locationId: '101020100' },
-  { name: '南京', locationId: '101190101' },
-  { name: '苏州', locationId: '101190401' },
-  { name: '宁波', locationId: '101210401' },
-  { name: '合肥', locationId: '101220101' },
-  { name: '厦门', locationId: '101230201' },
-  { name: '福州', locationId: '101230101' },
-  { name: '黄山', locationId: '101221701' },
-  { name: '绍兴', locationId: '101210501' },
-  { name: '嘉兴', locationId: '101210301' },
-  { name: '湖州', locationId: '101210201' },
-  { name: '温州', locationId: '101210701' },
-  { name: '金华', locationId: '101210901' },
-  { name: '舟山', locationId: '101211101' },
-];
+var api = require('../../utils/api');
 
 var MAX_CITIES = 5;
 
@@ -43,9 +25,10 @@ Page({
     cities: [],
     date: '',
     dateLabel: '',
-    // 城市搜索（本地过滤）
+    // 城市搜索（后端城市表）
     cityQuery: '',
     cityPickerOn: false,
+    cityLoading: false,
     matchedCities: [],
     maxCities: MAX_CITIES,
     // 对比结果
@@ -89,7 +72,7 @@ Page({
   },
 
   closeCityPicker: function () {
-    this.setData({ cityPickerOn: false, cityQuery: '' });
+    this.setData({ cityPickerOn: false, cityQuery: '', matchedCities: [] });
   },
 
   onCityQuery: function (e) {
@@ -101,13 +84,17 @@ Page({
   filterCities: function (q) {
     q = String(q || '').trim();
     var selected = this.data.cities;
-    var matched = (q
-      ? CITIES.filter(function (c) { return c.name.indexOf(q) !== -1; })
-      : CITIES.slice()
-    ).map(function (c) {
-      return { name: c.name, locationId: c.locationId, selected: selected.indexOf(c.name) >= 0 };
+    var self = this;
+    this.setData({ cityLoading: true });
+    api.travelCities(q).then(function (items) {
+      var matched = items.map(function (c) {
+        return { name: c.name, selected: selected.indexOf(c.name) >= 0 };
+      });
+      self.setData({ matchedCities: matched, cityLoading: false });
+    }).catch(function () {
+      // 城市表拉不到（断网/后端没起）：清空列表，让空态提示兜底
+      self.setData({ matchedCities: [], cityLoading: false });
     });
-    this.setData({ matchedCities: matched });
   },
 
   onToggleCity: function (e) {
@@ -127,11 +114,10 @@ Page({
     }
     wx.vibrateShort({ type: 'light' });
     // 已选标签 + 列表选中态一起刷新，列表里每个城市的 selected 标记同步重算
-    var self = this;
     this.setData({
       cities: cities,
       matchedCities: this.data.matchedCities.map(function (c) {
-        return { name: c.name, locationId: c.locationId, selected: cities.indexOf(c.name) >= 0 };
+        return { name: c.name, selected: cities.indexOf(c.name) >= 0 };
       }),
     });
   },
@@ -142,7 +128,7 @@ Page({
     this.setData({
       cities: cities,
       matchedCities: this.data.matchedCities.map(function (c) {
-        return { name: c.name, locationId: c.locationId, selected: cities.indexOf(c.name) >= 0 };
+        return { name: c.name, selected: cities.indexOf(c.name) >= 0 };
       }),
     });
   },
@@ -173,50 +159,95 @@ Page({
     }
     this.setData({ comparing: true });
     var self = this;
-    // 骨架阶段用假数据撑起对比表；接口就绪后这里改成并发拉 weather + drive
-    setTimeout(function () {
-      self.setData({
-        comparing: false,
-        rows: buildMockRows(from, cities, self.data.date),
+
+    // 每个候选城市并发拉「天气 + 自驾」两维，谁挂谁降级，互不影响
+    var jobs = cities.map(function (city) {
+      var weatherP = api.travelWeather(city, 7).catch(function () {
+        return { city: city, degraded: true, reason: 'network', days: [] };
       });
-    }, 500);
+      var driveP = api.travelDrive(from, city).catch(function () {
+        return { from: from, to: city, degraded: true, reason: 'network', drive: null };
+      });
+      return Promise.all([weatherP, driveP]).then(function (rs) {
+        return buildRow(city, rs[0], rs[1]);
+      });
+    });
+
+    Promise.all(jobs).then(function (rows) {
+      self.setData({ comparing: false, rows: rows });
+    }).catch(function () {
+      // Promise.all 里每项都已各自 catch，理论上到不了这里；兜底清空
+      self.setData({ comparing: false, rows: [] });
+    });
   },
 
   onNoop: function () {},
 });
 
 /* ============================================================
- * 假数据（TR-06 接真接口后删除）
+ * 结果组装（把后端返回拼成表格一行的展示数据）
  * ============================================================ */
 
-function buildMockRows(from, cities, date) {
-  var weathers = ['晴', '多云', '小雨', '阴', '晴'];
-  var temps = ['8~16°', '6~14°', '5~11°', '7~15°', '9~17°'];
-  return cities.map(function (name, i) {
-    var dist = 120 + i * 78;
-    var toll = 25 + i * 18;
-    var oil = Math.round(dist * 0.08 * 8 * 10) / 10; // 距离×8L/100km×8元/L
-    return {
-      city: name,
-      weatherIcon: iconOf(weathers[i % weathers.length]),
-      weatherText: weathers[i % weathers.length],
-      temp: temps[i % temps.length],
-      days: ['周三', '周四', '周五', '周六', '周日', '周一', '周二']
-        .map(function (d, j) { return { w: d, t: weathers[(i + j) % weathers.length] }; }),
-      distance: dist,
-      duration: Math.round(dist / 80 * 60), // 分钟，按 80km/h 估
-      toll: toll,
-      oil: oil,
-      total: Math.round((toll + oil) * 10) / 10,
-      degraded: false,
-    };
-  });
+/**
+ * 一个城市 → 表格一列。
+ * 天气和自驾各自独立降级：天气没数据不影响自驾数字，反之亦然。
+ */
+function buildRow(city, weather, drive) {
+  var wDegraded = !weather || weather.degraded;
+  var dDegraded = !drive || drive.degraded || !drive.drive;
+
+  var days = [];
+  var headIcon = '';
+  var headText = '';
+  var headTemp = '';
+  if (!wDegraded && weather.days && weather.days.length) {
+    days = weather.days.map(function (d) {
+      return {
+        date: shortDate(d.date),
+        text: d.text,
+        icon: iconOf(d.text),
+        temp: d.tempMin + '~' + d.tempMax + '°',
+      };
+    });
+    var today = weather.days[0];
+    headIcon = iconOf(today.text);
+    headText = today.text;
+    headTemp = today.tempMin + '~' + today.tempMax + '°';
+  }
+
+  var d = drive && drive.drive ? drive.drive : null;
+
+  return {
+    city: city,
+    weatherDegraded: wDegraded,
+    weatherIcon: headIcon,
+    weatherText: headText,
+    temp: headTemp,
+    days: days,
+    driveDegraded: dDegraded,
+    distance: d ? d.distance_km : '',
+    duration: d ? d.duration_min : '',
+    toll: d ? d.tolls : '',
+    oil: d ? d.fuel_cost : '',
+    total: d ? d.total : '',
+  };
 }
 
 function iconOf(w) {
-  if (w === '小雨') return '🌧';
-  if (w === '阴') return '☁️';
-  if (w === '多云') return '⛅';
-  if (w === '雪' || w === '雨') return '🌧';
-  return '☀️';
+  var t = String(w || '');
+  if (t.indexOf('雨') !== -1) return '🌧';
+  if (t.indexOf('雪') !== -1) return '🌨';
+  if (t.indexOf('阴') !== -1) return '☁️';
+  if (t.indexOf('多云') !== -1) return '⛅';
+  if (t.indexOf('晴') !== -1) return '☀️';
+  if (t.indexOf('雾') !== -1 || t.indexOf('霾') !== -1) return '🌫';
+  return '🌤';
+}
+
+/** `2026-12-09` → `12/09`，表格里更紧凑 */
+function shortDate(d) {
+  var s = String(d || '');
+  var m = s.match(/^\d{4}-(\d{2})-(\d{2})/);
+  if (!m) return s;
+  return m[1] + '/' + m[2];
 }

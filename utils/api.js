@@ -955,6 +955,35 @@ function createShopBrand(payload) {
 }
 
 // ==============================
+// 旅游助手（§23 / TR-02~TR-04）
+// ==============================
+
+/**
+ * 三个读接口都挂 `travel` 工具组（admin 默认可见）。第三方 key 全在后端。
+ * 后端约定「外部失败 → degraded:true + 空数据，绝不 500」，所以这里拿到的
+ * 永远是一个完整对象，页面按 `degraded` 决定显示「暂无数据」还是真实值。
+ */
+
+function travelCities(q) {
+  return request('/api/travel/cities?q=' + encodeURIComponent(q || '')).then(function (data) {
+    return data.items || [];
+  });
+}
+
+function travelWeather(city, days) {
+  return request(
+    '/api/travel/weather?city=' + encodeURIComponent(city) + '&days=' + (days || 7)
+  );
+}
+
+function travelDrive(origin, destination) {
+  return request(
+    '/api/travel/drive?origin=' + encodeURIComponent(origin) +
+    '&destination=' + encodeURIComponent(destination)
+  );
+}
+
+// ==============================
 // 随机打卡（§19）
 // ==============================
 
@@ -1199,6 +1228,9 @@ module.exports = {
   updateShopSku: updateShopSku,
   deleteShopSku: deleteShopSku,
   createShopBrand: createShopBrand,
+  travelCities: travelCities,
+  travelWeather: travelWeather,
+  travelDrive: travelDrive,
   correctionList: correctionList,
   correctionGet: correctionGet,
   correctionCreate: correctionCreate,
