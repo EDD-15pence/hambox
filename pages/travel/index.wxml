@@ -1,0 +1,168 @@
+<view class="container {{isDark ? 'dark' : ''}}">
+  <view class="app-nav" style="padding-top:{{statusBarHeight}}px;padding-right:{{navRight}}px">
+    <view class="nav-left">
+      <text class="nav-back-icon" bindtap="onBack">‹</text>
+      <text class="app-nav__title">旅游助手</text>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="page-body">
+    <!-- 出发地 -->
+    <text class="ui-section-title">出发地</text>
+    <input
+      class="ui-input"
+      value="{{from}}"
+      placeholder="从哪个城市出发（如：杭州）"
+      placeholder-class="ui-placeholder"
+      bindinput="onFromInput" />
+
+    <!-- 候选城市（多选 ≤5） -->
+    <text class="ui-section-title">想去哪几个城市（最多 {{maxCities}} 个）</text>
+    <view class="city-picked" wx:if="{{cities.length}}">
+      <text
+        wx:for="{{cities}}"
+        wx:key="*this"
+        class="city-picked__tag"
+        data-name="{{item}}"
+        bindtap="onRemoveCity">{{item}} ✕</text>
+    </view>
+    <view class="ui-row city-add" bindtap="openCityPicker">
+      <text class="ui-row__label">{{cities.length ? '再加一个城市' : '＋ 添加候选城市'}}</text>
+      <text class="ui-row__value">{{cities.length}}/{{maxCities}}</text>
+    </view>
+
+    <!-- 出行日期 -->
+    <text class="ui-section-title">出行日期（单日）</text>
+    <picker mode="date" value="{{date}}" bindchange="onPickDate">
+      <view class="ui-row">
+        <text class="ui-row__label">{{dateLabel || '选一天'}}</text>
+        <text class="ui-row__value">›</text>
+      </view>
+    </picker>
+
+    <!-- 对比按钮 -->
+    <button
+      class="ui-btn is-primary is-block compare-btn"
+      loading="{{comparing}}"
+      disabled="{{comparing}}"
+      bindtap="onCompare">{{comparing ? '正在对比…' : '开始对比'}}</button>
+
+    <!-- 对比表 -->
+    <block wx:if="{{rows.length}}">
+      <text class="ui-section-title">对比结果</text>
+      <scroll-view scroll-x class="table-scroll">
+        <view class="table" style="min-width:{{rows.length * 300}}rpx">
+          <!-- 表头：城市 -->
+          <view class="tr">
+            <view class="td td-row-label">维度</view>
+            <view class="td td-city" wx:for="{{rows}}" wx:key="city">
+              <text class="td-city__name">{{item.city}}</text>
+            </view>
+          </view>
+
+          <!-- 天气 -->
+          <view class="tr">
+            <view class="td td-row-label">天气</view>
+            <view class="td" wx:for="{{rows}}" wx:key="city">
+              <block wx:if="{{!item.degraded}}">
+                <view class="td-weather">
+                  <text class="td-weather__icon">{{item.weatherIcon}}</text>
+                  <text class="td-weather__text">{{item.weatherText}}</text>
+                  <text class="td-weather__temp">{{item.temp}}</text>
+                </view>
+                <view class="td-week">
+                  <view class="td-week__d" wx:for="{{item.days}}" wx:for-item="day" wx:key="w">
+                    <text class="td-week__w">{{day.w}}</text>
+                    <text class="td-week__t">{{day.t}}</text>
+                  </view>
+                </view>
+              </block>
+              <text wx:else class="td-na">暂无数据</text>
+            </view>
+          </view>
+
+          <!-- 自驾距离 -->
+          <view class="tr">
+            <view class="td td-row-label">驾车距离</view>
+            <view class="td" wx:for="{{rows}}" wx:key="city">
+              <text wx:if="{{!item.degraded}}" class="td-num">{{item.distance}} km</text>
+              <text wx:else class="td-na">暂无数据</text>
+            </view>
+          </view>
+
+          <!-- 耗时 -->
+          <view class="tr">
+            <view class="td td-row-label">驾车耗时</view>
+            <view class="td" wx:for="{{rows}}" wx:key="city">
+              <text wx:if="{{!item.degraded}}" class="td-num">{{item.duration}} 分钟</text>
+              <text wx:else class="td-na">暂无数据</text>
+            </view>
+          </view>
+
+          <!-- 过路费 -->
+          <view class="tr">
+            <view class="td td-row-label">过路费</view>
+            <view class="td" wx:for="{{rows}}" wx:key="city">
+              <text wx:if="{{!item.degraded}}" class="td-num">¥{{item.toll}}</text>
+              <text wx:else class="td-na">暂无数据</text>
+            </view>
+          </view>
+
+          <!-- 油费 -->
+          <view class="tr">
+            <view class="td td-row-label">油费（估）</view>
+            <view class="td" wx:for="{{rows}}" wx:key="city">
+              <text wx:if="{{!item.degraded}}" class="td-num">¥{{item.oil}}</text>
+              <text wx:else class="td-na">暂无数据</text>
+            </view>
+          </view>
+
+          <!-- 合计 -->
+          <view class="tr">
+            <view class="td td-row-label td-row-label--total">自驾合计</view>
+            <view class="td" wx:for="{{rows}}" wx:key="city">
+              <text wx:if="{{!item.degraded}}" class="td-num td-num--total">¥{{item.total}}</text>
+              <text wx:else class="td-na">暂无数据</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </block>
+  </scroll-view>
+
+  <!-- 城市选择弹层 -->
+  <view wx:if="{{cityPickerOn}}" class="ui-mask" bindtap="closeCityPicker">
+    <view class="ui-sheet city-sheet" catchtap="onNoop">
+      <view class="ui-sheet__header">
+        <text class="ui-sheet__title">选候选城市</text>
+        <text class="nav-text-btn" bindtap="closeCityPicker">完成</text>
+      </view>
+      <view class="ui-search">
+        <input
+          class="ui-input ui-search__input"
+          value="{{cityQuery}}"
+          placeholder="搜索城市"
+          placeholder-class="ui-placeholder"
+          bindinput="onCityQuery" />
+        <text wx:if="{{cityQuery}}" class="ui-search__clear" bindtap="onCityQuery">清空</text>
+      </view>
+      <scroll-view scroll-y class="city-list">
+        <view
+          wx:for="{{matchedCities}}"
+          wx:key="name"
+          class="city-opt {{cities.indexOf(item.name) >= 0 ? 'is-on' : ''}}"
+          data-name="{{item.name}}"
+          bindtap="onToggleCity">
+          <text class="city-opt__name">{{item.name}}</text>
+          <text wx:if="{{cities.indexOf(item.name) >= 0}}" class="city-opt__check">✓</text>
+        </view>
+        <view wx:if="{{!matchedCities.length}}" class="ui-empty">
+          <text class="ui-empty__title">没找到这个城市</text>
+          <text class="ui-empty__hint">第一期内置常用城市，输入名称试试</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <feedback-fab />
+</view>

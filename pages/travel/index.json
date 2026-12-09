@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "旅游助手",
+  "usingComponents": {
+    "feedback-fab": "/components/feedback-fab/feedback-fab"
+  }
+}

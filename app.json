@@ -22,7 +22,8 @@
   "pages/shop/wall/wall",
   "pages/shop/events/events",
   "pages/correction/index",
-  "pages/correction/detail"
+  "pages/correction/detail",
+  "pages/travel/index"
   ],
   "window": {
     "navigationStyle": "custom",

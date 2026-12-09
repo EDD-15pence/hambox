@@ -72,6 +72,14 @@ const TOOLS = [
     path: '/pages/punchin/punchin',
   },
   {
+    key: 'travel',
+    icon: '🧳',
+    name: '旅游助手',
+    desc: '一句话对比去哪玩',
+    tag: '新',
+    path: '/pages/travel/index',
+  },
+  {
     key: 'correction',
     icon: '🎯',
     name: '随机打卡',

@@ -1,0 +1,222 @@
+/* ============================================================
+ * 旅游助手（TR-05）
+ * ============================================================ */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--bg-page);
+  color: var(--text-1);
+}
+
+.app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.page-body {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 0 var(--page-x) var(--sp-6);
+}
+
+/* ---------------- 已选城市 ---------------- */
+
+.city-picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-1);
+}
+
+.city-picked__tag {
+  padding: 10rpx var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  color: var(--primary);
+  background: var(--primary-weak);
+}
+
+.city-add {
+  margin-top: var(--sp-1);
+}
+
+/* ---------------- 对比按钮 ---------------- */
+
+.compare-btn {
+  margin-top: var(--sp-4);
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: var(--r-md);
+}
+
+/* ---------------- 对比表 ---------------- */
+
+.table-scroll {
+  margin-top: var(--sp-2);
+  border-radius: var(--r-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+.tr {
+  display: flex;
+  align-items: stretch;
+}
+
+.tr + .tr {
+  border-top: 1rpx solid var(--divider);
+}
+
+.td {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-2);
+  text-align: center;
+}
+
+.td + .td {
+  border-left: 1rpx solid var(--divider);
+}
+
+.td-row-label {
+  flex: 0 0 140rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+  background: var(--bg-sunken);
+}
+
+.td-row-label--total {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.td-city {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.td-city__name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* 天气单元格 */
+
+.td-weather {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+
+.td-weather__icon {
+  font-size: 48rpx;
+  line-height: 1;
+}
+
+.td-weather__text {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.td-weather__temp {
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+}
+
+.td-week {
+  display: flex;
+  justify-content: center;
+  gap: 6rpx;
+  margin-top: 6rpx;
+}
+
+.td-week__d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rpx;
+}
+
+.td-week__w {
+  font-size: 20rpx;
+  color: var(--text-3);
+}
+
+.td-week__t {
+  font-size: 20rpx;
+  color: var(--text-2);
+}
+
+/* 数值单元格 */
+
+.td-num {
+  font-size: var(--fs-caption);
+  color: var(--text-1);
+}
+
+.td-num--total {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.td-na {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+/* ---------------- 城市选择弹层 ---------------- */
+
+.city-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.city-list {
+  max-height: 60vh;
+  margin-top: var(--sp-2);
+}
+
+.city-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-md);
+}
+
+.city-opt + .city-opt {
+  margin-top: 4rpx;
+}
+
+.city-opt.is-on {
+  background: var(--primary-weak);
+}
+
+.city-opt__name {
+  font-size: var(--fs-body);
+  color: var(--text-1);
+}
+
+.city-opt__check {
+  font-size: var(--fs-body);
+  color: var(--primary);
+  font-weight: 600;
+}
