@@ -44,6 +44,10 @@
   margin-top: var(--sp-1);
 }
 
+.from-row {
+  margin-top: var(--sp-1);
+}
+
 /* ---------------- 对比按钮 ---------------- */
 
 .compare-btn {
@@ -113,52 +117,58 @@
   font-size: var(--fs-body);
   font-weight: 600;
   color: var(--text-1);
+  padding: 6rpx 8rpx;
+  border-bottom: 1rpx dashed var(--primary);
 }
 
-/* 天气单元格 */
-
-.td-weather {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rpx;
-}
-
-.td-weather__icon {
-  font-size: 48rpx;
-  line-height: 1;
-}
-
-.td-weather__text {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.td-weather__temp {
-  font-size: var(--fs-tiny);
-  color: var(--text-3);
-}
+/* 天气单元格：纵向列表 */
 
 .td-week {
   display: flex;
-  justify-content: center;
-  gap: 6rpx;
-  margin-top: 6rpx;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8rpx;
+  padding: 4rpx 0;
 }
 
 .td-week__d {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 2rpx;
+  justify-content: space-between;
+  gap: 6rpx;
+  padding: 4rpx 0;
+}
+
+.td-week__d + .td-week__d {
+  border-top: 1rpx dashed var(--divider);
 }
 
 .td-week__w {
+  flex: 0 0 auto;
   font-size: 20rpx;
   color: var(--text-3);
+  min-width: 52rpx;
+}
+
+.td-week__icon {
+  flex: 0 0 auto;
+  font-size: 30rpx;
+  line-height: 1;
 }
 
 .td-week__t {
+  flex: 1 1 auto;
+  font-size: 20rpx;
+  color: var(--text-2);
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.td-week__temp {
+  flex: 0 0 auto;
   font-size: 20rpx;
   color: var(--text-2);
 }
@@ -174,6 +184,35 @@
   font-size: var(--fs-body);
   font-weight: 600;
   color: var(--primary);
+}
+
+.td-tap {
+  padding: 4rpx 8rpx;
+  border-bottom: 1rpx dashed var(--primary);
+}
+
+/* 成本口径说明 */
+
+.cost-note {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+
+.cost-note__t {
+  display: block;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 4rpx;
+}
+
+.cost-note__l {
+  display: block;
+  font-size: var(--fs-tiny);
+  line-height: 1.5;
+  color: var(--text-3);
 }
 
 .td-na {
@@ -225,12 +264,107 @@
 }
 
 .city-opt.is-on .city-opt__name {
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 600;
 }
 
 .city-opt__check {
   font-size: var(--fs-body);
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 600;
+}
+
+/* ---------------- 详情弹层（成本明细 / 路线） ---------------- */
+
+.detail-list {
+  max-height: 64vh;
+  margin-top: var(--sp-2);
+}
+
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76rpx;
+  padding: 0 var(--sp-3);
+}
+
+.detail-row + .detail-row {
+  border-top: 1rpx solid var(--divider);
+}
+
+.detail-row__k {
+  font-size: var(--fs-body);
+  color: var(--text-2);
+}
+
+.detail-row__v {
+  font-size: var(--fs-body);
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.detail-row--total {
+  background: var(--primary-weak);
+}
+
+.detail-row--total .detail-row__k {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.detail-row--total .detail-row__v {
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.detail-note {
+  margin-top: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+
+.detail-note__t {
+  display: block;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 4rpx;
+}
+
+.detail-note__l {
+  display: block;
+  font-size: var(--fs-tiny);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.route-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.route-step + .route-step {
+  border-top: 1rpx solid var(--divider);
+}
+
+.route-step__idx {
+  flex: 0 0 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  border-radius: 50%;
+  font-size: var(--fs-tiny);
+  color: var(--primary-text);
+  background: var(--primary-weak);
+}
+
+.route-step__txt {
+  flex: 1;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--text-1);
 }

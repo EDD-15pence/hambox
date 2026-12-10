@@ -12,12 +12,10 @@
   <scroll-view scroll-y class="page-body">
     <!-- 出发地 -->
     <text class="ui-section-title">出发地</text>
-    <input
-      class="ui-input"
-      value="{{from}}"
-      placeholder="从哪个城市出发（如：杭州）"
-      placeholder-class="ui-placeholder"
-      bindinput="onFromInput" />
+    <view class="ui-row from-row" bindtap="onFromTap">
+      <text class="ui-row__label">{{from || '从哪个城市出发'}}</text>
+      <text class="ui-row__value">›</text>
+    </view>
 
     <!-- 候选城市（多选 ≤5） -->
     <text class="ui-section-title">想去哪几个城市（最多 {{maxCities}} 个）</text>
@@ -59,7 +57,7 @@
           <view class="tr">
             <view class="td td-row-label">维度</view>
             <view class="td td-city" wx:for="{{rows}}" wx:key="city">
-              <text class="td-city__name">{{item.city}}</text>
+              <text class="td-city__name" data-city="{{item.city}}" bindtap="onShowRoute">{{item.city}}</text>
             </view>
           </view>
 
@@ -68,15 +66,12 @@
             <view class="td td-row-label">天气</view>
             <view class="td" wx:for="{{rows}}" wx:key="city">
               <block wx:if="{{!item.weatherDegraded}}">
-                <view class="td-weather">
-                  <text class="td-weather__icon">{{item.weatherIcon}}</text>
-                  <text class="td-weather__text">{{item.weatherText}}</text>
-                  <text class="td-weather__temp">{{item.temp}}</text>
-                </view>
                 <view class="td-week">
                   <view class="td-week__d" wx:for="{{item.days}}" wx:for-item="day" wx:key="date">
                     <text class="td-week__w">{{day.date}}</text>
-                    <text class="td-week__t">{{day.icon}}{{day.temp}}</text>
+                    <text class="td-week__icon">{{day.icon}}</text>
+                    <text class="td-week__t">{{day.text}}</text>
+                    <text class="td-week__temp">{{day.temp}}</text>
                   </view>
                 </view>
               </block>
@@ -124,12 +119,17 @@
           <view class="tr">
             <view class="td td-row-label td-row-label--total">自驾合计</view>
             <view class="td" wx:for="{{rows}}" wx:key="city">
-              <text wx:if="{{!item.driveDegraded}}" class="td-num td-num--total">¥{{item.total}}</text>
+              <text wx:if="{{!item.driveDegraded}}" class="td-num td-num--total td-tap" data-city="{{item.city}}" bindtap="onShowDetail">¥{{item.total}}</text>
               <text wx:else class="td-na">暂无数据</text>
             </view>
           </view>
         </view>
       </scroll-view>
+      <!-- 成本口径说明 -->
+      <view class="cost-note">
+        <text class="cost-note__t">数据怎么来的？</text>
+        <text class="cost-note__l">油费 = 距离 × 油耗 ÷ 100 × 油价（油耗按 {{fuelConsumption || 8}}L/100km、油价 {{fuelPrice || 8}} 元/L 估算）；过路费来自高德实时路况。点「自驾合计」看逐项明细，点城市名看具体路线。</text>
+      </view>
     </block>
   </scroll-view>
 
@@ -137,7 +137,7 @@
   <view wx:if="{{cityPickerOn}}" class="ui-mask" bindtap="closeCityPicker">
     <view class="ui-sheet city-sheet" catchtap="onNoop">
       <view class="ui-sheet__header">
-        <text class="ui-sheet__title">选候选城市</text>
+        <text class="ui-sheet__title">{{pickerMode === 'from' ? '选出发地' : '选候选城市'}}</text>
         <text class="nav-text-btn" bindtap="closeCityPicker">完成</text>
       </view>
       <view class="ui-search">
@@ -147,7 +147,7 @@
           placeholder="搜索城市"
           placeholder-class="ui-placeholder"
           bindinput="onCityQuery" />
-        <text wx:if="{{cityQuery}}" class="ui-search__clear" bindtap="onCityQuery">清空</text>
+        <text wx:if="{{cityQuery}}" class="ui-search__clear" bindtap="onClearCityQuery">清空</text>
       </view>
       <scroll-view scroll-y class="city-list">
         <view wx:if="{{cityLoading}}" class="ui-empty">
@@ -168,6 +168,65 @@
             <text class="ui-empty__hint">第一期内置常用城市，输入名称试试</text>
           </view>
         </block>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 成本明细弹层 -->
+  <view wx:if="{{detailRow}}" class="ui-mask" bindtap="onCloseDetail">
+    <view class="ui-sheet city-sheet" catchtap="onNoop">
+      <view class="ui-sheet__header">
+        <text class="ui-sheet__title">自驾成本 · {{detailRow.city}}</text>
+        <text class="nav-text-btn" bindtap="onCloseDetail">关闭</text>
+      </view>
+      <scroll-view scroll-y class="detail-list">
+        <view class="detail-row">
+          <text class="detail-row__k">驾车距离</text>
+          <text class="detail-row__v">{{detailRow.distance}} km</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-row__k">驾车耗时</text>
+          <text class="detail-row__v">{{detailRow.duration}} 分钟</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-row__k">过路费</text>
+          <text class="detail-row__v">¥{{detailRow.toll}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-row__k">油费（估）</text>
+          <text class="detail-row__v">¥{{detailRow.oil}}</text>
+        </view>
+        <view class="detail-row detail-row--total">
+          <text class="detail-row__k">自驾合计</text>
+          <text class="detail-row__v">¥{{detailRow.total}}</text>
+        </view>
+        <view class="detail-note">
+          <text class="detail-note__t">油费怎么算</text>
+          <text class="detail-note__l">油费 = {{detailRow.distance}}km × {{detailRow.fuelConsumption}}L/100km ÷ 100 × {{detailRow.fuelPrice}}元/L ≈ ¥{{detailRow.oil}}</text>
+          <text class="detail-note__l">过路费来自高德地图实时路况；油耗/油价为估算值，可在后端配置。</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 路线详情弹层 -->
+  <view wx:if="{{routeRow}}" class="ui-mask" bindtap="onCloseRoute">
+    <view class="ui-sheet city-sheet" catchtap="onNoop">
+      <view class="ui-sheet__header">
+        <text class="ui-sheet__title">路线 · {{routeRow.city}}</text>
+        <text class="nav-text-btn" bindtap="onCloseRoute">关闭</text>
+      </view>
+      <scroll-view scroll-y class="detail-list">
+        <block wx:if="{{routeRow.steps.length}}">
+          <view class="route-step" wx:for="{{routeRow.steps}}" wx:key="*this">
+            <text class="route-step__idx">{{index + 1}}</text>
+            <text class="route-step__txt">{{item}}</text>
+          </view>
+        </block>
+        <view wx:else class="ui-empty">
+          <text class="ui-empty__title">暂无路线步骤</text>
+          <text class="ui-empty__hint">可先点「开始对比」刷新数据</text>
+        </view>
       </scroll-view>
     </view>
   </view>
