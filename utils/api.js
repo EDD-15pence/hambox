@@ -652,6 +652,7 @@ function toViewEntry(row) {
     comment: row.comment || '',
     content: row.content || '',
     meta: row.meta || '',
+    progress: row.progress || '',
     imageUrl: row.image_url || '',
     createdAt: normalizeTimestamp(row.created_at)
   };
@@ -691,6 +692,7 @@ function createEntry(entry) {
     comment: (entry.comment || '').trim(),
     content: (entry.content || '').trim(),
     meta: entry.meta || '',
+    progress: entry.progress || '',
     image_url: entry.imageUrl || ''
   }).then(toViewEntry);
 }
@@ -703,12 +705,31 @@ function updateEntry(id, patch) {
   if (patch.entryDate !== undefined) body.entry_date = patch.entryDate;
   if (patch.type !== undefined) body.type = patch.type;
   if (patch.meta !== undefined) body.meta = patch.meta;
+  if (patch.progress !== undefined) body.progress = patch.progress;
   if (patch.imageUrl !== undefined) body.image_url = patch.imageUrl;
   return request('/api/entries/' + encodeURIComponent(id), 'PATCH', body).then(toViewEntry);
 }
 
 function deleteEntry(id) {
   return request('/api/entries/' + encodeURIComponent(id), 'DELETE');
+}
+
+/** 「当前在看」作品列表（R-06）：进度已解析成结构化字段 */
+function listWatching() {
+  return request('/api/entries/watching').then(function (data) {
+    return {
+      items: (data.items || []).map(function (it) {
+        return {
+          id: it.id,
+          title: it.title || '',
+          season: it.season,
+          episode: it.episode,
+          minute: it.minute
+        };
+      }),
+      total: data.total || 0
+    };
+  });
 }
 
 // ==============================
@@ -1213,6 +1234,7 @@ module.exports = {
   createEntry: createEntry,
   updateEntry: updateEntry,
   deleteEntry: deleteEntry,
+  listWatching: listWatching,
   listAnswers: listAnswers,
   createAnswer: createAnswer,
   updateAnswer: updateAnswer,

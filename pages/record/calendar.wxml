@@ -9,6 +9,106 @@
     </view>
   </view>
 
+  <!-- 当前在看（R-09）：顶部常驻 -->
+  <view class="watching {{watching.length ? '' : 'is-empty'}}">
+    <block wx:if="{{watching.length}}">
+      <view class="watching__head">
+        <text class="watching__title">当前在看</text>
+      </view>
+      <view
+        class="watching__item"
+        wx:for="{{watching}}"
+        wx:key="id">
+        <view class="watching__main">
+          <text class="watching__name">《{{item.title}}》</text>
+          <text wx:if="{{item.desc}}" class="watching__desc">{{item.desc}}</text>
+        </view>
+        <view class="watching__actions">
+          <text class="watching__btn" data-id="{{item.id}}" bindtap="onContinueWatch">续看</text>
+          <text class="watching__btn watching__btn--done" data-id="{{item.id}}" bindtap="onFinishWatch">看完</text>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 标记看完的反悔条（R-09） -->
+  <view wx:if="{{undoFinish}}" class="undo-bar">
+    <text class="undo-bar__text">已标记《{{undoFinish.title}}》看完</text>
+    <text class="undo-bar__btn" bindtap="onUndoFinish">撤回</text>
+  </view>
+
+  <!-- 三框速记（R-07 / R-08） -->
+  <view class="quick">
+    <view class="quick__head">
+      <text class="quick__title">今天记一笔</text>
+    </view>
+
+    <!-- 吃 -->
+    <view class="quick__row">
+      <text class="quick__label">吃</text>
+      <view class="quick__fields">
+        <input
+          class="quick__input"
+          value="{{quick.eat}}"
+          placeholder="店名 / 吃了啥"
+          placeholder-class="ui-placeholder"
+          data-field="eat"
+          bindinput="onQuickInput" />
+        <picker range="{{meals}}" value="{{quick.mealIndex}}" bindchange="onMealPick">
+          <view class="quick__pick {{quick.mealIndex >= 0 ? 'is-on' : ''}}">
+            <text>{{quick.mealIndex >= 0 ? meals[quick.mealIndex] : '餐次'}}</text>
+          </view>
+        </picker>
+      </view>
+      <text class="quick__save" data-kind="eat" bindtap="saveDayQuick">记</text>
+    </view>
+
+    <!-- 去 -->
+    <view class="quick__row">
+      <text class="quick__label">去</text>
+      <view class="quick__fields">
+        <input
+          class="quick__input"
+          value="{{quick.go}}"
+          placeholder="去哪了"
+          placeholder-class="ui-placeholder"
+          data-field="go"
+          bindinput="onQuickInput" />
+        <picker mode="date" value="{{quick.goDate}}" bindchange="onGoDatePick">
+          <view class="quick__pick {{quick.goDate ? 'is-on' : ''}}">
+            <text>{{quick.goDate || '今天'}}</text>
+          </view>
+        </picker>
+      </view>
+      <text class="quick__save" data-kind="go" bindtap="saveDayQuick">记</text>
+    </view>
+
+    <!-- 看 -->
+    <view class="quick__row quick__row--watch">
+      <text class="quick__label">看</text>
+      <view class="quick__watch">
+        <picker wx:if="{{watching.length}}" range="{{watching}}" range-key="title" bindchange="onWatchTitlePick">
+          <view class="quick__pick quick__pick--wide">
+            <text>{{quick.watchTitle || '选在看的作品'}}</text>
+          </view>
+        </picker>
+        <input
+          class="quick__input"
+          value="{{quick.watchTitle}}"
+          placeholder="作品名（可手输）"
+          placeholder-class="ui-placeholder"
+          data-field="watchTitle"
+          bindinput="onQuickInput" />
+        <view class="quick__nums">
+          <input class="quick__num" type="number" value="{{quick.season}}" placeholder="季" placeholder-class="ui-placeholder" data-field="season" bindinput="onQuickInput" />
+          <input class="quick__num" type="number" value="{{quick.episode}}" placeholder="集" placeholder-class="ui-placeholder" data-field="episode" bindinput="onQuickInput" />
+          <input class="quick__num" type="number" value="{{quick.minute}}" placeholder="分" placeholder-class="ui-placeholder" data-field="minute" bindinput="onQuickInput" />
+        </view>
+      </view>
+      <text class="quick__save" bindtap="saveWatchQuick">记</text>
+    </view>
+  </view>
+
   <view class="cal-head">
     <text class="cal-nav" bindtap="onPrevMonth">‹</text>
     <text class="cal-month">{{monthLabel}}</text>
@@ -45,7 +145,7 @@
   </view>
 
   <view class="cal-tip">
-    <text class="cal-tip__text">点任意一天进去记：一行写「做了什么（评价）」。有记录的日子带小圆点。</text>
+    <text class="cal-tip__text">上面直接记「吃 / 去 / 看」，一天可多条；点任意日期进去看当天全部记录。</text>
   </view>
 
   <feedback-fab spacer="{{false}}" />

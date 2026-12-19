@@ -155,3 +155,241 @@
   line-height: 1.6;
   color: var(--text-3);
 }
+
+/* ============================================================
+ * 三框速记 + 当前在看（R-06~R-09）
+ * ============================================================ */
+
+/* ---------------- 当前在看 ---------------- */
+
+.watching {
+  margin: 0 var(--page-x) var(--sp-2);
+}
+
+.watching__head {
+  padding: var(--sp-2) 0 var(--sp-1);
+}
+
+.watching__title {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.watching__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.watching__item + .watching__item {
+  margin-top: var(--sp-2);
+}
+
+.watching__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.watching__name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.watching__desc {
+  font-size: var(--fs-tiny);
+  color: var(--text-3);
+}
+
+.watching__actions {
+  flex: none;
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.watching__btn {
+  padding: 8rpx var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  color: var(--primary);
+  background: var(--primary-weak);
+}
+
+.watching__btn--done {
+  color: var(--text-2);
+  background: var(--bg-sunken);
+}
+
+/* ---------------- 反悔条 ---------------- */
+
+.undo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: 0 var(--page-x) var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+
+.undo-bar__text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.undo-bar__btn {
+  flex: none;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+/* ---------------- 三框速记 ---------------- */
+
+.quick {
+  margin: 0 var(--page-x) var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-lg);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.quick__head {
+  padding-bottom: var(--sp-2);
+}
+
+.quick__title {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.quick__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+}
+
+.quick__row + .quick__row {
+  border-top: 1rpx solid var(--divider);
+}
+
+.quick__label {
+  flex: none;
+  width: 48rpx;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.quick__fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.quick__input {
+  flex: 1;
+  min-width: 0;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font-size: var(--fs-body);
+  color: var(--text-1);
+}
+
+.quick__pick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.quick__pick.is-on {
+  color: var(--primary-text);
+  background: var(--primary-weak);
+  box-shadow: inset 0 0 0 2rpx var(--primary);
+}
+
+.quick__save {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.quick__save:active {
+  opacity: 0.85;
+}
+
+/* 看：区块更宽，作品名 + 季/集/分 */
+.quick__row--watch {
+  align-items: flex-start;
+}
+
+.quick__watch {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.quick__pick--wide {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.quick__nums {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.quick__num {
+  flex: 1;
+  min-width: 0;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font-size: var(--fs-body);
+  color: var(--text-1);
+  text-align: center;
+}
