@@ -41,6 +41,11 @@
   <view class="quick">
     <view class="quick__head">
       <text class="quick__title">今天记一笔</text>
+      <picker mode="date" value="{{quickDate}}" bindchange="onQuickDatePick">
+        <view class="quick__date">
+          <text>{{quickDate}}</text>
+        </view>
+      </picker>
     </view>
 
     <!-- 吃 -->
@@ -74,11 +79,6 @@
           placeholder-class="ui-placeholder"
           data-field="go"
           bindinput="onQuickInput" />
-        <picker mode="date" value="{{quick.goDate}}" bindchange="onGoDatePick">
-          <view class="quick__pick {{quick.goDate ? 'is-on' : ''}}">
-            <text>{{quick.goDate || '今天'}}</text>
-          </view>
-        </picker>
       </view>
       <text class="quick__save" data-kind="go" bindtap="saveDayQuick">记</text>
     </view>

@@ -44,10 +44,8 @@ function serialize(p) {
   var episode = toInt(p.episode);
   var minute = toInt(p.minute);
   var status = p.status === 'finished' ? 'finished' : 'watching';
-  if (season === null && episode === null && minute === null) {
-    // 没有任何进度数字：finished 也要记状态，否则就是纯空
-    return status === 'finished' ? JSON.stringify({ status: 'finished' }) : '';
-  }
+  // 只要 status 是 watching，就必须带状态 —— 只填作品名不填进度，也要能进「当前在看」。
+  // 空进度 = {"status":"watching"}，后端靠 status 识别「在看」，空串会被当成「没进度」滤掉。
   var out = { status: status };
   if (season !== null) out.season = season;
   if (episode !== null) out.episode = episode;

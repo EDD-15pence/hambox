@@ -273,6 +273,9 @@
 }
 
 .quick__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding-bottom: var(--sp-2);
 }
 
@@ -280,6 +283,14 @@
   font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--text-2);
+}
+
+.quick__date {
+  padding: 6rpx 16rpx;
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+  font-size: var(--fs-caption);
+  color: var(--text-1);
 }
 
 .quick__row {

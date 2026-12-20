@@ -47,7 +47,6 @@ function blankQuick() {
     eat: '',          // 吃：店名/菜品
     mealIndex: -1,    // 吃：餐次（-1 = 未选）
     go: '',           // 去：地点
-    goDate: '',       // 去：日期（空 = 今天）
     // 看：作品名 + 进度
     watchTitle: '',
     season: '',
@@ -73,6 +72,8 @@ Page({
     quick: blankQuick(),
     meals: MEALS,
     savingQuick: false,
+    // 三框共享的日期（默认今天，切换后三个框都落到这个日期）
+    quickDate: '',
     // 当前在看
     watching: [],
     watchingLoading: false,
@@ -89,7 +90,8 @@ Page({
       navRight: nav.SAFE_RIGHT,
       year: now.getFullYear(),
       month: now.getMonth() + 1,
-      quick: Object.assign({}, blankQuick(), { goDate: todayKey() })
+      quick: blankQuick(),
+      quickDate: todayKey()
     });
     this.buildMonth([]);
     this.load();
@@ -208,8 +210,9 @@ Page({
     this.setData({ 'quick.mealIndex': Number(e.detail.value) });
   },
 
-  onGoDatePick: function (e) {
-    this.setData({ 'quick.goDate': e.detail.value });
+  /** 三框共享日期：选一个日期，三个框的记录都落到这一天 */
+  onQuickDatePick: function (e) {
+    this.setData({ quickDate: e.detail.value });
   },
 
   /** 吃 / 去 各存一条 type=day */
@@ -221,7 +224,7 @@ Page({
 
     var title = '';
     var comment = '';
-    var entryDate = todayKey();
+    var entryDate = this.data.quickDate || todayKey();
 
     if (kind === 'eat') {
       title = String(q.eat || '').trim();
@@ -230,7 +233,6 @@ Page({
     } else if (kind === 'go') {
       title = String(q.go || '').trim();
       if (!title) { wx.showToast({ title: '写个去处', icon: 'none' }); return; }
-      if (q.goDate) entryDate = q.goDate;
     } else {
       return;
     }
@@ -279,7 +281,7 @@ Page({
 
     this.setData({ savingQuick: true });
     api.createEntry({
-      entryDate: todayKey(),
+      entryDate: this.data.quickDate || todayKey(),
       type: 'work',
       title: title,
       progress: progressJson

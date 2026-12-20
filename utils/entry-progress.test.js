@@ -16,16 +16,16 @@ function test(name, fn) {
 
 // ---------- 序列化 ----------
 
-test('全空 → 空串', function () {
-  assert.strictEqual(progress.serialize({}), '');
+test('全空 → 带 watching 状态（只填作品名也要能进「当前在看」）', function () {
+  assert.strictEqual(progress.serialize({}), '{"status":"watching"}');
   assert.strictEqual(
     progress.serialize({ season: null, episode: null, minute: null, status: 'watching' }),
-    ''
+    '{"status":"watching"}'
   );
 });
 
-test('只有状态 watching → 空串（无进度数字）', function () {
-  assert.strictEqual(progress.serialize({ status: 'watching' }), '');
+test('只有状态 watching → 带 watching 状态', function () {
+  assert.strictEqual(progress.serialize({ status: 'watching' }), '{"status":"watching"}');
 });
 
 test('只有状态 finished → 保留状态', function () {
@@ -47,9 +47,9 @@ test('字符串数字转整数', function () {
   assert.strictEqual(o.minute, 12);
 });
 
-test('非法数字（abc）忽略', function () {
+test('非法数字（abc）忽略 → 只剩 watching 状态', function () {
   var s = progress.serialize({ episode: 'abc' });
-  assert.strictEqual(s, '');
+  assert.strictEqual(s, '{"status":"watching"}');
 });
 
 // ---------- 解析 ----------
